@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLAMES Love Calculator</title>
+
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg,#ff758c,#ff7eb3);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.container {
+  background: white;
+  width: 100%;
+  max-width: 420px;
+  padding: 30px;
+  border-radius: 22px;
+  text-align: center;
+  box-shadow: 0 10px 35px #0003;
+}
+
+h1 {
+  color: #ff4081;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  color: #777;
+  margin-bottom: 25px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin: 10px 0;
+  border: 2px solid #ffd0dc;
+  border-radius: 10px;
+  font-size: 16px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #ff4081;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 15px;
+  background: #ff4081;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #e91e63;
+}
+
+.reset {
+  background: #555;
+}
+
+.result {
+  margin-top: 25px;
+  padding: 20px;
+  background: #fff0f5;
+  border-radius: 15px;
+}
+
+.result h2 {
+  color: #e91e63;
+  margin-bottom: 12px;
+}
+
+.result p {
+  font-size: 18px;
+  margin: 8px;
+}
+
+.heart {
+  font-size: 45px;
+  margin: 15px;
+}
+
+.hide {
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="root"></div>
+
+<script type="text/babel">
+
+const { useState } = React;
+
+function FlamesCalculator() {
+
+  const [name1, setName1] = useState("");
+  const [name2, setName2] = useState("");
+  const [result, setResult] = useState(null);
+
+  const flamesMeaning = {
+    F: "Friends 👫",
+    L: "Love ❤️",
+    A: "Affection 💕",
+    M: "Marriage 💍",
+    E: "Enemies ⚡",
+    S: "Siblings 🤝"
+  };
+
+  function calculateFlames() {
+
+    if (!name1.trim() || !name2.trim()) {
+      alert("Please enter both names!");
+      return;
+    }
+
+    let a = name1.toLowerCase().replace(/[^a-z]/g, "").split("");
+    let b = name2.toLowerCase().replace(/[^a-z]/g, "").split("");
+
+    // Remove common letters
+    for (let i = 0; i < a.length; i++) {
+      const index = b.indexOf(a[i]);
+
+      if (index !== -1) {
+        a.splice(i, 1);
+        b.splice(index, 1);
+        i--;
+      }
+    }
+
+    const count = a.length + b.length;
+
+    if (count === 0) {
+      setResult({
+        letter: "?",
+        meaning: "Names are identical! Try different names."
+      });
+      return;
+    }
+
+    let flames = ["F", "L", "A", "M", "E", "S"];
+    let index = 0;
+
+    while (flames.length > 1) {
+      index = (index + count - 1) % flames.length;
+      flames.splice(index, 1);
+      index = index % flames.length;
+    }
+
+    const letter = flames[0];
+
+    setResult({
+      letter,
+      meaning: flamesMeaning[letter]
+    });
+  }
+
+  function reset() {
+    setName1("");
+    setName2("");
+    setResult(null);
+  }
+
+  return (
+    <div className="container">
+
+      <div className="heart">❤️</div>
+
+      <h1>FLAMES Calculator</h1>
+
+      <p className="subtitle">
+        Discover Your Relationship!
+      </p>
+
+      <input
+        type="text"
+        placeholder="Enter First Name"
+        value={name1}
+        onChange={e => setName1(e.target.value)}
+      />
+
+      <input
+        type="text"
+        placeholder="Enter Second Name"
+        value={name2}
+        onChange={e => setName2(e.target.value)}
+      />
+
+      <button onClick={calculateFlames}>
+        🔥 Calculate FLAMES
+      </button>
+
+      {result && (
+        <div className="result">
+          <h2>Your FLAMES Result</h2>
+          <div className="heart">{result.letter}</div>
+          <p>{result.meaning}</p>
+        </div>
+      )}
+
+      <button className="reset" onClick={reset}>
+        🔄 Reset
+      </button>
+
+    </div>
+  );
+}
+
+ReactDOM.createRoot(
+  document.getElementById("root")
+).render(<FlamesCalculator />);
+
+</script>
+</body>
+</html>
